@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2>Welcome, {{ user_name }}</h2>
+        <p>Online College Inspection Portal</p>
+    </div>
+
+    <div id="step-1" class="step active">
+        <p class="step-info">Is it your examination time?</p>
+        <div class="choice-boxes">
+            <div class="choice-box" onclick="examineChoice('yes')">
+                <div class="choice-icon">✅</div>
+                <div>Yes</div>
+            </div>
+            <div class="choice-box" onclick="examineChoice('no')">
+                <div class="choice-icon">⏳</div>
+                <div>No</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="step-no" class="step">
+        <div class="choice-boxes">
+            <div class="choice-box">
+                <div class="choice-icon">⏳</div>
+                <div>Wait for the Time</div>
+            </div>
+            <a href="/previous-record" class="choice-box">
+                <div class="choice-icon">📂</div>
+                <div>See Previous Record</div>
+            </a>
+        </div>
+        <button class="btn-secondary" onclick="showStep('step-1')">← Back</button>
+    </div>
+
+    <div id="step-otp" class="step">
+        <p class="step-info">Enter the examination OTP sent to your Gmail.</p>
+        <div class="form-group">
+            <label>Examination OTP</label>
+            <input type="text" id="examine_otp" placeholder="Enter 6-digit OTP" maxlength="6">
+        </div>
+        <div id="otp-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="verifyExamineOTP()">Verify & Enter</button>
+        <button class="btn-secondary" onclick="showStep('step-1')">← Back</button>
+    </div>
+
+    <div class="logout-bar">
+        <a href="/logout" class="link-btn">Logout</a>
+    </div>
+</div>
+
+<script>
+function showStep(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function examineChoice(choice) {
+    if (choice === 'no') showStep('step-no');
+    else showStep('step-otp');
+}
+
+async function verifyExamineOTP() {
+    const res = await fetch('/verify-examine-otp', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({otp: document.getElementById('examine_otp').value})
+    });
+    const json = await res.json();
+    if (json.status === 'success') window.location.href = '/examine';
+    else document.getElementById('otp-error').innerText = json.message;
+}
+</script>
+{% endblock %}

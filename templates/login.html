@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <a href="/" class="back-btn">← Back</a>
+        <h2>Login</h2>
+        <p>Access your inspection portal</p>
+    </div>
+
+    <div id="step-1" class="step active">
+        <div class="form-group">
+            <label>Gmail ID</label>
+            <input type="email" id="gmail" placeholder="Enter your registered gmail">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+        <div id="login-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="doLogin()">Login</button>
+        <div class="login-links">
+            <a href="/forgot-password" class="link-btn">Forgot Password?</a>
+            <a href="/register" class="link-btn">Haven't registered yet?</a>
+        </div>
+    </div>
+</div>
+
+<script>
+async function doLogin() {
+    const data = {
+        gmail: document.getElementById('gmail').value,
+        password: document.getElementById('password').value
+    };
+    const res = await fetch('/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const json = await res.json();
+    if (json.status === 'success') { window.location.href = '/dashboard'; }
+    else { document.getElementById('login-error').innerText = json.message; }
+}
+</script>
+{% endblock %}

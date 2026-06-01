@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="examine-container">
+    <div class="examine-header">
+        <div class="examine-logo">OCIS</div>
+        <h1 class="examine-title">Inspection Upload Portal</h1>
+        <p class="examine-subtitle">Upload documents for each inspection category</p>
+    </div>
+
+    <div class="section-grid">
+
+        <!-- 1. Academic Audit -->
+        <div class="section-card" id="card-academic_audit">
+            <div class="section-card-icon">🎓</div>
+            <div class="section-card-title">Academic Audit</div>
+            <div class="section-card-desc">Calendar, reports, lesson plans, audit reports</div>
+            <button class="section-btn" onclick="openSection('academic_audit')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-academic_audit" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 2. Infrastructure Review -->
+        <div class="section-card" id="card-infrastructure_review">
+            <div class="section-card-icon">🏛️</div>
+            <div class="section-card-title">Infrastructure Review</div>
+            <div class="section-card-desc">Building, library, classroom, lab, safety photos</div>
+            <button class="section-btn" onclick="openSection('infrastructure_review')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-infrastructure_review" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 3. Exam Readiness -->
+        <div class="section-card" id="card-exam_readiness">
+            <div class="section-card-icon">📝</div>
+            <div class="section-card-title">Exam Readiness</div>
+            <div class="section-card-desc">CCTV proof, seating, attendance, invigilator list</div>
+            <button class="section-btn" onclick="openSection('exam_readiness')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-exam_readiness" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 4. Institution Documents -->
+        <div class="section-card" id="card-institution_documents">
+            <div class="section-card-icon">🏫</div>
+            <div class="section-card-title">Institution Documents</div>
+            <div class="section-card-desc">Affiliation, land documents, AICTE/UGC approval</div>
+            <button class="section-btn" onclick="openSection('institution_documents')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-institution_documents" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 5. Student Documents -->
+        <div class="section-card" id="card-student_documents">
+            <div class="section-card-icon">🎒</div>
+            <div class="section-card-title">Student Documents</div>
+            <div class="section-card-desc">Attendance, results, strength, admission, fees</div>
+            <button class="section-btn" onclick="openSection('student_documents')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-student_documents" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 6. Faculty Documents -->
+        <div class="section-card" id="card-faculty_documents">
+            <div class="section-card-icon">👨‍🏫</div>
+            <div class="section-card-title">Faculty Documents</div>
+            <div class="section-card-desc">Faculty list, appointment, qualifications, salary</div>
+            <button class="section-btn" onclick="openSection('faculty_documents')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-faculty_documents" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 7. Inspection Form -->
+        <div class="section-card" id="card-inspection_form">
+            <div class="section-card-icon">📋</div>
+            <div class="section-card-title">Inspection Form</div>
+            <div class="section-card-desc">Self-assessment form, faculty declaration form</div>
+            <button class="section-btn" onclick="openSection('inspection_form')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-inspection_form" style="display:none">✅ Submitted</div>
+        </div>
+
+        <!-- 8. Financial Documents -->
+        <div class="section-card" id="card-financial_documents">
+            <div class="section-card-icon">💰</div>
+            <div class="section-card-title">Financial Documents</div>
+            <div class="section-card-desc">Financial records, bank statements, fees structure</div>
+            <button class="section-btn" onclick="openSection('financial_documents')">Click here and upload the mentioned documents →</button>
+            <div class="section-submitted-badge" id="badge-financial_documents" style="display:none">✅ Submitted</div>
+        </div>
+
+    </div>
+
+    <div class="examine-footer">
+        <a href="/logout" class="exam-logout-btn">⏻ Logout</a>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="upload-modal" class="modal" style="display:none">
+    <div class="modal-box upload-modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title">Upload Documents</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-footer" class="modal-footer">
+            <button class="btn-submit-section" id="submit-section-btn" onclick="confirmSubmit()">Submit Section</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirm-modal" class="modal" style="display:none">
+    <div class="modal-box" style="max-width:400px;">
+        <h3>Are you sure?</h3>
+        <p style="color:var(--light-grey);margin:12px 0 24px;">Once submitted you cannot upload any more documents for this section.</p>
+        <div class="modal-buttons">
+            <button class="btn-primary" onclick="finalSubmit()">Yes, Submit</button>
+            <button class="btn-secondary" onclick="cancelConfirm()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const sections = {
+    academic_audit: {
+        title: '🎓 Academic Audit',
+        items: [
+            {key: 'academic_calendar', label: 'Academic Calendar'},
+            {key: 'department_report', label: 'Department Report'},
+            {key: 'study_lesson_plan', label: 'Study Lesson Plan'},
+            {key: 'internal_audit_report', label: 'Internal Audit Report'}
+        ]
+    },
+    infrastructure_review: {
+        title: '🏛️ Infrastructure Review',
+        items: [
+            {key: 'building_photos', label: 'Building Photos'},
+            {key: 'library_photos', label: 'Library Photos'},
+            {key: 'classroom_photos', label: 'Classroom Photos'},
+            {key: 'lab_photos', label: 'Lab Photos'},
+            {key: 'safety_certificate', label: 'Safety Certificate'},
+            {key: 'washroom_photos', label: 'Washroom Photos'},
+            {key: 'auditorium_photos', label: 'Auditorium Photos'}
+        ]
+    },
+    exam_readiness: {
+        title: '📝 Exam Readiness',
+        items: [
+            {key: 'cctv_proof', label: 'Working CCTV Available Proof'},
+            {key: 'seating_arrangement', label: 'Seating Arrangements'},
+            {key: 'attendance_sheet', label: 'Attendance Sheet'},
+            {key: 'invigilator_list', label: 'Invigilator List'}
+        ]
+    },
+    institution_documents: {
+        title: '🏫 Institution Documents',
+        items: [
+            {key: 'affiliation_certificate', label: 'Affiliation Certificate'},
+            {key: 'land_documents', label: 'Land Documents'},
+            {key: 'aicte_ugc_approval', label: 'AICTE/UGC Approval'},
+            {key: 'building_safety_certificate', label: 'Building Safety Certificate'}
+        ]
+    },
+    student_documents: {
+        title: '🎒 Student Documents',
+        items: [
+            {key: 'attendance', label: 'Attendance'},
+            {key: 'result_summary', label: 'Result Summary'},
+            {key: 'student_strength', label: 'Student Strength / Department Wise'},
+            {key: 'admission_record', label: 'Admission Record'},
+            {key: 'fees_submission', label: 'Fees Submission'}
+        ]
+    },
+    faculty_documents: {
+        title: '👨‍🏫 Faculty Documents',
+        items: [
+            {key: 'faculty_list', label: 'Faculty List'},
+            {key: 'appointment_letter', label: 'Appointment Letter'},
+            {key: 'qualification_certificate', label: 'Qualification Certificate'},
+            {key: 'salary_payment_proof', label: 'Salary Payment Proof'}
+        ]
+    },
+    inspection_form: {
+        title: '📋 Inspection Form',
+        items: [
+            {key: 'self_assessment_form', label: 'Self-Assessment Form'},
+            {key: 'faculty_declaration_form', label: 'Faculty Declaration Form'}
+        ]
+    },
+    financial_documents: {
+        title: '💰 Financial Documents',
+        items: [
+            {key: 'financial_documents', label: 'Financial Documents'},
+            {key: 'bank_statements', label: 'Bank Statements'},
+            {key: 'fees_structure', label: 'Fees Structure'}
+        ]
+    }
+};
+
+let currentSection = null;
+let uploadedFiles = {};
+let submittedSections = [];
+
+// Load submitted sections on page load
+window.addEventListener('load', async () => {
+    const res = await fetch('/check-submissions');
+    const json = await res.json();
+    if (json.status === 'success') {
+        submittedSections = json.submitted;
+        submittedSections.forEach(s => markSubmitted(s));
+    }
+});
+
+function markSubmitted(section) {
+    const card = document.getElementById('card-' + section);
+    const badge = document.getElementById('badge-' + section);
+    const btn = card.querySelector('.section-btn');
+    if (card) card.classList.add('submitted');
+    if (badge) badge.style.display = 'block';
+    if (btn) { btn.disabled = true; btn.innerText = '✅ Already Submitted'; }
+}
+
+function openSection(section) {
+    if (submittedSections.includes(section)) return;
+    currentSection = section;
+    const data = sections[section];
+    document.getElementById('modal-title').innerText = data.title;
+    if (!uploadedFiles[section]) uploadedFiles[section] = {};
+
+    let html = '<div class="upload-items">';
+    data.items.forEach(item => {
+        const files = uploadedFiles[section][item.key] || [];
+        const fileListHtml = files.map((f, i) =>
+            `<div class="uploaded-file-item">
+                <span>📄 ${f}</span>
+                <button class="remove-file-btn" onclick="removeFile('${section}','${item.key}',${i})">✕</button>
+            </div>`
+        ).join('');
+        html += `
+        <div class="upload-item" id="item-${section}-${item.key}">
+            <div class="upload-item-label">${item.label}</div>
+            <div class="upload-item-controls">
+                <label class="upload-file-btn">
+                    ⬆ Upload
+                    <input type="file" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xls,.xlsx"
+                        onchange="handleFileSelect(this, '${section}', '${item.key}')" style="display:none">
+                </label>
+            </div>
+            <div class="uploaded-files-list" id="filelist-${section}-${item.key}">${fileListHtml}</div>
+        </div>`;
+    });
+    html += '</div>';
+
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('upload-modal').style.display = 'flex';
+}
+
+async function handleFileSelect(input, section, subcategory) {
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    const formData = new FormData();
+    files.forEach(f => formData.append('files', f));
+    formData.append('category', section);
+    formData.append('subcategory', subcategory);
+
+    const res = await fetch('/upload-docs', {method: 'POST', body: formData});
+    const json = await res.json();
+
+    if (json.status === 'success') {
+        if (!uploadedFiles[section]) uploadedFiles[section] = {};
+        if (!uploadedFiles[section][subcategory]) uploadedFiles[section][subcategory] = [];
+        uploadedFiles[section][subcategory].push(...json.files);
+        refreshFileList(section, subcategory);
+        showToast('✅ ' + json.message, 'success');
+    } else {
+        showToast('❌ ' + json.message, 'error');
+    }
+}
+
+function removeFile(section, subcategory, index) {
+    uploadedFiles[section][subcategory].splice(index, 1);
+    refreshFileList(section, subcategory);
+}
+
+function refreshFileList(section, subcategory) {
+    const files = uploadedFiles[section][subcategory] || [];
+    const container = document.getElementById(`filelist-${section}-${subcategory}`);
+    container.innerHTML = files.map((f, i) =>
+        `<div class="uploaded-file-item">
+            <span>📄 ${f}</span>
+            <button class="remove-file-btn" onclick="removeFile('${section}','${subcategory}',${i})">✕</button>
+        </div>`
+    ).join('');
+}
+
+function closeModal() {
+    document.getElementById('upload-modal').style.display = 'none';
+    currentSection = null;
+}
+
+function confirmSubmit() {
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function cancelConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+async function finalSubmit() {
+    const res = await fetch('/submit-section', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({section: currentSection})
+    });
+    const json = await res.json();
+    if (json.status === 'success') {
+        submittedSections.push(currentSection);
+        markSubmitted(currentSection);
+        cancelConfirm();
+        closeModal();
+        showToast('✅ Section submitted successfully!', 'success');
+    }
+}
+
+function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    toast.innerText = message;
+    toast.className = 'toast show ' + type;
+    setTimeout(() => { toast.className = 'toast'; }, 3500);
+}
+</script>
+{% endblock %}

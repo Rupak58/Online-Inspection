@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h2>Admin Dashboard</h2>
+        <div class="admin-stats">
+            <div class="stat-box">
+                <div class="stat-number">{{ total }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+        <a href="/admin/logout" class="btn-danger">Logout</a>
+    </div>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Full Name</th>
+                    <th>Gmail</th>
+                    <th>Phone</th>
+                    <th>College</th>
+                    <th>Position</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr id="user-row-{{ user[0] }}">
+                    <td>{{ loop.index }}</td>
+                    <td>{{ user[1] }}</td>
+                    <td>{{ user[2] }}</td>
+                    <td>{{ user[3] }}</td>
+                    <td>{{ user[4] }}</td>
+                    <td>{{ user[5] }}</td>
+                    <td>{{ user[6].strftime('%d %b %Y') }}</td>
+                    <td>
+                        <button class="btn-examine" onclick="examineUser({{ user[0] }})">Examine</button>
+                        <button class="btn-delete" onclick="deleteUser({{ user[0] }})">Delete</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div id="admin-msg" class="success-msg"></div>
+</div>
+
+<script>
+async function deleteUser(id) {
+    if (!confirm('Are you sure you want to delete this user?')) return;
+    const res = await fetch('/admin/delete-user/' + id, {method:'POST'});
+    const json = await res.json();
+    if (json.status === 'success') {
+        document.getElementById('user-row-' + id).remove();
+        document.getElementById('admin-msg').innerText = 'User deleted successfully.';
+    }
+}
+
+async function examineUser(id) {
+    const res = await fetch('/admin/examine-user/' + id, {method:'POST'});
+    const json = await res.json();
+    document.getElementById('admin-msg').innerText = json.message;
+}
+</script>
+{% endblock %}

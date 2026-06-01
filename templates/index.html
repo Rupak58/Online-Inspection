@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="landing-container">
+    <div class="landing-header">
+        <div class="logo-circle">OCIS</div>
+        <h1 class="landing-title">Online College Inspection System</h1>
+        <p class="landing-subtitle">A Digital Platform for College Examination & Inspection</p>
+    </div>
+    <div class="nav-boxes">
+        <a href="/register" class="nav-box">
+            <div class="nav-box-icon">📋</div>
+            <div class="nav-box-title">Registration</div>
+            <div class="nav-box-desc">Register your college for inspection</div>
+        </a>
+        <a href="/admin" class="nav-box">
+            <div class="nav-box-icon">🛡️</div>
+            <div class="nav-box-title">Admin Page</div>
+            <div class="nav-box-desc">Manage users and examinations</div>
+        </a>
+        <a href="/login" class="nav-box">
+            <div class="nav-box-icon">🔐</div>
+            <div class="nav-box-title">Login</div>
+            <div class="nav-box-desc">Access your inspection portal</div>
+        </a>
+        <a href="/ranking" class="nav-box">
+            <div class="nav-box-icon">🏆</div>
+            <div class="nav-box-title">Ranking</div>
+            <div class="nav-box-desc">View college inspection rankings</div>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <a href="/" class="back-btn">← Back</a>
+        <h2>Admin Access</h2>
+        <p>Enter admin password to continue</p>
+    </div>
+    <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="admin_pass" placeholder="Enter admin password">
+    </div>
+    <div id="admin-error" class="error-msg"></div>
+    <button class="btn-primary" onclick="adminLogin()">Enter</button>
+</div>
+
+<script>
+async function adminLogin() {
+    const res = await fetch('/admin', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password: document.getElementById('admin_pass').value})});
+    const json = await res.json();
+    if (json.status === 'success') window.location.href = '/admin/dashboard';
+    else document.getElementById('admin-error').innerText = json.message;
+}
+</script>
+{% endblock %}

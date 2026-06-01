@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <a href="/" class="back-btn">← Back</a>
+        <h2>College Registration</h2>
+        <p>Register your college for inspection</p>
+    </div>
+
+    <!-- Step 1: Registration Form -->
+    <div id="step-1" class="step active">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="full_name" placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+            <label>Gmail ID</label>
+            <input type="email" id="gmail" placeholder="Enter your gmail">
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" id="phone" placeholder="Enter your phone number">
+        </div>
+        <div class="form-group">
+            <label>College Name</label>
+            <input type="text" id="college_name" placeholder="Enter college name" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+            <label>Position in College</label>
+            <input type="text" id="position" placeholder="e.g. Principal, Dean">
+        </div>
+        <div id="reg-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="submitRegistration()">Send OTP</button>
+    </div>
+
+    <!-- Step 2: OTP Verification -->
+    <div id="step-2" class="step">
+        <p class="step-info">An OTP has been sent to your Gmail. Please enter it below.</p>
+        <div class="form-group">
+            <label>Enter OTP</label>
+            <input type="text" id="otp" placeholder="Enter 6-digit OTP" maxlength="6">
+        </div>
+        <div id="otp-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="verifyOTP()">Verify OTP</button>
+    </div>
+
+    <!-- Step 3: Set Password -->
+    <div id="step-3" class="step">
+        <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="password" placeholder="Enter new password">
+        </div>
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirm_password" placeholder="Confirm your password">
+        </div>
+        <div id="pass-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="setPassword()">Proceed to Payment</button>
+    </div>
+
+    <!-- Step 4: Payment -->
+    <div id="step-4" class="step">
+        <h3 class="payment-title">Complete Payment</h3>
+        <p class="payment-subtitle">Choose your payment method</p>
+        <div class="payment-options">
+            <div class="payment-option" onclick="selectPayment('qr')" id="pay-qr">
+                <div class="payment-icon">📱</div>
+                <div>Scan QR Code</div>
+            </div>
+            <div class="payment-option" onclick="selectPayment('upi')" id="pay-upi">
+                <div class="payment-icon">💳</div>
+                <div>UPI ID</div>
+            </div>
+            <div class="payment-option" onclick="selectPayment('card')" id="pay-card">
+                <div class="payment-icon">🏦</div>
+                <div>Card Payment</div>
+            </div>
+        </div>
+
+        <!-- QR Payment -->
+        <div id="qr-section" class="payment-section">
+            <div class="qr-box">
+                <img src="/static/qr_code.png" alt="QR Code" style="width:200px;height:200px;">
+                <p>Scan this QR code to pay</p>
+            </div>
+            <button class="btn-primary" onclick="completePayment('qr')">I Have Paid</button>
+        </div>
+
+        <!-- UPI Payment -->
+        <div id="upi-section" class="payment-section">
+            <div class="form-group">
+                <label>Enter UPI ID</label>
+                <input type="text" id="upi_id" placeholder="example@upi">
+            </div>
+            <button class="btn-primary" onclick="completePayment('upi')">Pay Now</button>
+        </div>
+
+        <!-- Card Payment -->
+        <div id="card-section" class="payment-section">
+            <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" id="card_number" placeholder="1234 5678 9012 3456" maxlength="19">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label>CVV</label>
+                    <input type="text" id="cvv" placeholder="123" maxlength="3">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Cardholder Name</label>
+                <input type="text" id="card_name" placeholder="Name on card">
+            </div>
+            <button class="btn-primary" onclick="completePayment('card')">Pay Now</button>
+        </div>
+        <div id="pay-error" class="error-msg"></div>
+    </div>
+
+    <!-- Step 5: Success -->
+    <div id="step-5" class="step">
+        <div class="success-box">
+            <div class="success-icon">✅</div>
+            <h3>Registration Successful!</h3>
+            <p>A congratulations email has been sent to your Gmail.</p>
+            <a href="/" class="btn-primary">Go to Home</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+}
+
+async function submitRegistration() {
+    const data = {
+        full_name: document.getElementById('full_name').value,
+        gmail: document.getElementById('gmail').value,
+        phone: document.getElementById('phone').value,
+        college_name: document.getElementById('college_name').value.toUpperCase(),
+        position: document.getElementById('position').value
+    };
+    const res = await fetch('/register', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const json = await res.json();
+    if (json.status === 'success') { showStep(2); }
+    else { document.getElementById('reg-error').innerText = json.message; }
+}
+
+async function verifyOTP() {
+    const data = { otp: document.getElementById('otp').value };
+    const res = await fetch('/verify-otp', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const json = await res.json();
+    if (json.status === 'success') { showStep(3); }
+    else { document.getElementById('otp-error').innerText = json.message; }
+}
+
+async function setPassword() {
+    const data = {
+        password: document.getElementById('password').value,
+        confirm_password: document.getElementById('confirm_password').value
+    };
+    const res = await fetch('/set-password', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const json = await res.json();
+    if (json.status === 'success') { showStep(4); }
+    else { document.getElementById('pass-error').innerText = json.message; }
+}
+
+function selectPayment(type) {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('.payment-section').forEach(s => s.style.display = 'none');
+    document.getElementById('pay-' + type).classList.add('selected');
+    document.getElementById(type + '-section').style.display = 'block';
+}
+
+async function completePayment(method) {
+    const data = { payment_method: method };
+    const res = await fetch('/payment', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const json = await res.json();
+    if (json.status === 'success') { showStep(5); }
+    else { document.getElementById('pay-error').innerText = json.message; }
+}
+</script>
+{% endblock %}
